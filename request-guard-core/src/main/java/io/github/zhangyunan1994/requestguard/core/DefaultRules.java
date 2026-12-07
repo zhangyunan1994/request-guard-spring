@@ -72,7 +72,7 @@ public final class DefaultRules {
                         "reference to a sensitive system file", Set.of()),
 
                 // ---------- command injection ----------
-                Rule.of("cmd-pipe-exec", AttackType.COMMAND_INJECTION, Severity.MEDIUM,
+                Rule.of("cmd-pipe-exec", AttackType.COMMAND_INJECTION, Severity.HIGH,
                         "(?i)(?:[;&|]|\\$\\(|`)\\s*(?:rm\\s+-\\w+|chmod\\s+777|wget|curl|nc\\s|netcat|bash\\s+-|zsh\\s+-|python\\d?\\s+-c|perl\\s+-e|powershell|whoami|uname\\s|nmap\\s|cat\\s+/)",
                         "shell metacharacter followed by a command name", Set.of()),
 
