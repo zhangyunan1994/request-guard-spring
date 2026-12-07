@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: request-guard-sample
+
+server:
+  port: 8080
+
+request-guard:
+  # 总开关，false 时不注册 Filter
+  enabled: true
+  # block: 命中即拦截返回 403；monitor: 只记录并发布事件，不拦截
+  mode: block
+  # block 模式下，达到该严重级别才拦截（LOW / MEDIUM / HIGH）
+  severity-threshold: HIGH
+  # 是否加载内置规则库（关闭后只使用 custom-rules）
+  default-rules-enabled: true
+  # 参与检测的请求头
+  inspect-headers:
+    - User-Agent
+    - Referer
+    - Cookie
+  # 白名单路径（Ant 风格），完全跳过检测
+  whitelist-paths:
+    - /actuator/**
+  # 请求体检测上限，超过该大小时跳过 body 检测（防止内存放大）
+  max-body-size: 1MB
+  # 追加自定义规则示例
+  custom-rules:
+    - id: internal-codename
+      attack-type: PROBE
+      severity: HIGH
+      pattern: "(?i)\\bproject-xf-7788\\b"
+      description: internal codename must not appear in traffic
