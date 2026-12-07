@@ -6,6 +6,7 @@ public enum AttackType {
     PATH_TRAVERSAL,
     COMMAND_INJECTION,
     JNDI_INJECTION,
+    DESERIALIZATION,
     SCANNER,
     PROBE
 }

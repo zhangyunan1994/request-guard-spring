@@ -84,6 +84,11 @@ public final class DefaultRules {
                         "(?i)\\$\\{\\s*(?:lower|upper|env|sys|date|script|java|bundle)\\s*[:}]",
                         "log4shell evasion prefix such as ${lower:", Set.of()),
 
+                // ---------- fastjson autotype ----------
+                Rule.of("fastjson-autotype", AttackType.DESERIALIZATION, Severity.HIGH,
+                        "(?i)\"@type\"\\s*:\\s*\"?\\[?\\s*\"?(?:L)?[\\w$]+(?:\\.[\\w$]+)++(?![/-])",
+                        "fastjson @type gadget class; covers plain, L...; and [array] forms, rejects URI-shaped values", Set.of()),
+
                 // ---------- scanner fingerprints ----------
                 Rule.of("scanner-user-agent", AttackType.SCANNER, Severity.HIGH,
                         "(?i)\\b(?:sqlmap|nikto|nessus|acunetix|netsparker|nuclei|gobuster|dirbuster|dirsearch|feroxbuster|wpscan|hydra|masscan|zgrab|arachni|w3af|whatweb|openvas|dirb|wfuzz|ffuf|havij|burpsuite|owasp\\s*zap|xray|crawlergo)\\b",

