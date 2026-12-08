@@ -17,7 +17,7 @@
   <dependencies>
     <dependency>
       <groupId>io.github.zhangyunan1994</groupId>
-      <artifactId>request-guard-spring-boot-starter</artifactId>
+      <artifactId>request-guard-spring-boot2-starter</artifactId>
       <version>${project.version}</version>
     </dependency>
     <dependency>

@@ -1,6 +1,6 @@
 # request-guard-spring
 
-一个轻量级的恶意请求检测 Spring Boot Starter：在请求到达 Controller 之前，通过 Servlet Filter 对 URI、查询串、参数、请求头和请求体做基于规则的特征分析，识别 SQL 注入、XSS、路径穿越、命令注入、JNDI 注入（Log4Shell）、fastjson autotype 反序列化、扫描器指纹等常见攻击，按配置选择拦截或仅告警。
+一个轻量级的恶意请求检测 Spring Boot Starter：在请求到达 Controller 之前，通过 Servlet Filter 对 URI、查询串、参数、请求头和请求体做基于规则的特征分析，识别 SQL 注入、XSS、路径穿越、命令注入、JNDI 注入（Log4Shell）、fastjson autotype 反序列化、扫描器指纹等常见攻击，按配置选择拦截或仅告警。同时提供 Spring Boot 2 / 3 / 4 三个版本的 starter，规则库、配置项与事件 API 完全一致。
 
 - **零配置接入**：引入依赖即生效，默认 `block` 模式，拦截 HIGH 级别命中并返回 403
 - **防绕过**：递归 URL 解码，`%27`、`%2527` 双重编码同样命中
@@ -13,10 +13,19 @@
 
 ### 1. 添加依赖
 
+按宿主应用选择对应版本（配置项与行为完全一致）：
+
+| 依赖 artifactId | 适用应用 | 最低 JDK |
+|---|---|---|
+| `request-guard-spring-boot2-starter` | Spring Boot 2.x（javax.servlet） | 8 |
+| `request-guard-spring-boot3-starter` | Spring Boot 3.x（jakarta.servlet） | 17 |
+| `request-guard-spring-boot4-starter` | Spring Boot 4.x（jakarta.servlet） | 17 |
+
 ```xml
+<!-- 以 Spring Boot 3.x 为例 -->
 <dependency>
     <groupId>io.github.zhangyunan1994</groupId>
-    <artifactId>request-guard-spring-boot-starter</artifactId>
+    <artifactId>request-guard-spring-boot3-starter</artifactId>
     <version>0.1.0-SNAPSHOT</version>
 </dependency>
 ```
@@ -130,9 +139,11 @@ public class GuardAuditListener {
 
 ```
 request-guard-spring
-├── request-guard-core                 # 纯 Java 检测引擎（无 Servlet 依赖）
-├── request-guard-spring-boot-starter  # Filter + 自动配置 + 属性绑定
-└── request-guard-sample               # 演示应用（可直接 java -jar 运行）
+├── request-guard-core                       # 纯 Java 检测引擎（无 Servlet 依赖，三个版本共享）
+├── request-guard-spring-boot2-starter       # Boot 2.x / javax.servlet
+├── request-guard-spring-boot3-starter       # Boot 3.x / jakarta.servlet
+├── request-guard-spring-boot4-starter       # Boot 4.x / jakarta.servlet
+└── request-guard-sample                     # 演示应用（Boot 2，可直接 java -jar 运行）
 ```
 
 ## 构建
@@ -141,7 +152,7 @@ request-guard-spring
 mvn clean install
 ```
 
-要求 JDK 8+。模块编译为 Java 8 字节码，基于 Spring Boot 2.7.x / javax.servlet 命名空间，可接入任何 Spring Boot 2.x 应用；Spring Boot 3.x 应用使用 jakarta.servlet 命名空间，与当前版本不兼容。
+三个 starter 均编译为 Java 8 字节码（Boot 3/4 应用可直接引用），按宿主应用的 Servlet 命名空间选择对应模块；检测核心 core 与规则库在三个版本间完全共享，配置项与事件 API 无差异。
 
 ## 局限与路线图
 

@@ -14,7 +14,9 @@
 
   <modules>
     <module>request-guard-core</module>
-    <module>request-guard-spring-boot-starter</module>
+    <module>request-guard-spring-boot2-starter</module>
+    <module>request-guard-spring-boot3-starter</module>
+    <module>request-guard-spring-boot4-starter</module>
     <module>request-guard-sample</module>
   </modules>
 
