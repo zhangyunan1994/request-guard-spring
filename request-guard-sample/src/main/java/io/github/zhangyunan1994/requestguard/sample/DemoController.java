@@ -1,5 +1,7 @@
 package io.github.zhangyunan1994.requestguard.sample;
 
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -25,5 +27,11 @@ public class DemoController {
     @GetMapping("/api/health")
     public Map<String, Object> health() {
         return Collections.<String, Object>singletonMap("status", "UP");
+    }
+
+    @PostMapping("/api/fastjson")
+    public Map<String, Object> fastjson(@RequestBody String body) {
+        JSONObject jsonObject = JSON.parseObject(body);
+        return jsonObject == null ?  Collections.<String, Object>singletonMap("fastjson", false) : jsonObject;
     }
 }
