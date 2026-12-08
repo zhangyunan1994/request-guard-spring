@@ -15,11 +15,11 @@
 
 按宿主应用选择对应版本（配置项与行为完全一致）：
 
-| 依赖 artifactId | 适用应用 | 最低 JDK |
-|---|---|---|
-| `request-guard-spring-boot2-starter` | Spring Boot 2.x（javax.servlet） | 8 |
-| `request-guard-spring-boot3-starter` | Spring Boot 3.x（jakarta.servlet） | 17 |
-| `request-guard-spring-boot4-starter` | Spring Boot 4.x（jakarta.servlet） | 17 |
+| 依赖 artifactId | 基线版本 | 适用应用 | 最低 JDK |
+|---|---|---|---|
+| `request-guard-spring-boot2-starter` | Spring Boot 2.7.18 | Boot 2.x（javax.servlet） | 8 |
+| `request-guard-spring-boot3-starter` | Spring Boot 3.5.9 | Boot 3.x（jakarta.servlet） | 17 |
+| `request-guard-spring-boot4-starter` | Spring Boot 4.0.7 | Boot 4.x（jakarta.servlet） | 17 |
 
 ```xml
 <!-- 以 Spring Boot 3.x 为例 -->
@@ -152,7 +152,7 @@ request-guard-spring
 mvn clean install
 ```
 
-三个 starter 均编译为 Java 8 字节码（Boot 3/4 应用可直接引用），按宿主应用的 Servlet 命名空间选择对应模块；检测核心 core 与规则库在三个版本间完全共享，配置项与事件 API 无差异。
+一次构建会产出 core、三个 starter 与演示应用的全部 jar，并运行全部测试（当前 222 个：core 81 + 三个 starter 各 46 + 演示应用 3）。三个 starter 均编译为 Java 8 字节码（Boot 3/4 应用可直接引用），按宿主应用的 Servlet 命名空间选择对应模块；检测核心 core 与规则库在三个版本间完全共享，配置项与事件 API 无差异。
 
 ## 局限与路线图
 
