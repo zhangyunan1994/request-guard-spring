@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.Collections;
 import java.util.Map;
 
 @SpringBootApplication
@@ -17,22 +18,22 @@ public class TestWebApp {
 
         @GetMapping("/api/search")
         Map<String, Object> search(@RequestParam(defaultValue = "") String q) {
-            return Map.of("q", q);
+            return Collections.<String, Object>singletonMap("q", q);
         }
 
         @PostMapping("/api/submit")
         Map<String, Object> submit(@RequestParam(defaultValue = "") String q) {
-            return Map.of("q", q);
+            return Collections.<String, Object>singletonMap("q", q);
         }
 
         @PostMapping("/api/echo")
         Map<String, Object> echo(@RequestBody(required = false) Map<String, Object> body) {
-            return body == null ? Map.of() : body;
+            return body == null ? Collections.<String, Object>emptyMap() : body;
         }
 
         @GetMapping("/public/ping")
         Map<String, Object> ping() {
-            return Map.of("status", "pong");
+            return Collections.<String, Object>singletonMap("status", "pong");
         }
     }
 }

@@ -3,10 +3,10 @@ package io.github.zhangyunan1994.requestguard.boot;
 import io.github.zhangyunan1994.requestguard.core.DetectionEngine;
 import io.github.zhangyunan1994.requestguard.core.HttpRequestSnapshot;
 import io.github.zhangyunan1994.requestguard.core.Match;
-import jakarta.servlet.FilterChain;
-import jakarta.servlet.ServletException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import javax.servlet.FilterChain;
+import javax.servlet.ServletException;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
@@ -14,6 +14,8 @@ import org.springframework.util.AntPathMatcher;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -86,7 +88,7 @@ public class RequestGuardFilter extends OncePerRequestFilter {
         if (wrapper != null) {
             builder.body(wrapper.bodyText());
         }
-        parameterMap.forEach((name, values) -> builder.parameter(name, List.of(values)));
+        parameterMap.forEach((name, values) -> builder.parameter(name, Arrays.asList(values)));
         for (String headerName : properties.getInspectHeaders()) {
             String value = request.getHeader(headerName);
             if (value != null) {
@@ -98,7 +100,7 @@ public class RequestGuardFilter extends OncePerRequestFilter {
         } catch (RuntimeException ex) {
             log.warn("request-guard: analysis failed for {} {}; failing open",
                     request.getMethod(), request.getRequestURI(), ex);
-            return List.of();
+            return Collections.emptyList();
         }
     }
 
@@ -125,7 +127,7 @@ public class RequestGuardFilter extends OncePerRequestFilter {
 
     static String clientIp(HttpServletRequest request) {
         String forwarded = request.getHeader("X-Forwarded-For");
-        if (forwarded != null && !forwarded.isBlank()) {
+        if (forwarded != null && !forwarded.trim().isEmpty()) {
             int comma = forwarded.indexOf(',');
             return comma > 0 ? forwarded.substring(0, comma).trim() : forwarded.trim();
         }

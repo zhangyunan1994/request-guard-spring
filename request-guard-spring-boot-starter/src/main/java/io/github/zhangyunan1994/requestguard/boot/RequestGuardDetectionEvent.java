@@ -3,6 +3,8 @@ package io.github.zhangyunan1994.requestguard.boot;
 import io.github.zhangyunan1994.requestguard.core.Match;
 import org.springframework.context.ApplicationEvent;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -23,7 +25,7 @@ public class RequestGuardDetectionEvent extends ApplicationEvent {
         this.method = method;
         this.uri = uri;
         this.clientIp = clientIp;
-        this.matches = List.copyOf(matches);
+        this.matches = Collections.unmodifiableList(new ArrayList<>(matches));
         this.blocked = blocked;
     }
 

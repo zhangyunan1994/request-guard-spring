@@ -9,8 +9,8 @@ import org.springframework.core.Ordered;
 import org.springframework.util.unit.DataSize;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
-import java.util.Set;
 
 @ConfigurationProperties(prefix = "request-guard")
 public class RequestGuardProperties {
@@ -31,7 +31,7 @@ public class RequestGuardProperties {
     private DataSize maxBodySize = DataSize.ofMegabytes(1);
 
     /** Header names whose values are inspected. */
-    private List<String> inspectHeaders = List.of("User-Agent", "Referer", "Cookie");
+    private List<String> inspectHeaders = new ArrayList<>(Arrays.asList("User-Agent", "Referer", "Cookie"));
 
     /** Ant-style paths that bypass detection entirely. */
     private List<String> whitelistPaths = new ArrayList<>();
@@ -185,11 +185,12 @@ public class RequestGuardProperties {
         }
 
         Rule toRule() {
-            if (id == null || id.isBlank() || pattern == null || pattern.isBlank()) {
+            if (id == null || id.trim().isEmpty() || pattern == null || pattern.trim().isEmpty()) {
                 throw new IllegalArgumentException(
                         "request-guard.custom-rules entries require both id and pattern");
             }
-            return Rule.of(id, attackType, severity, pattern, description, Set.copyOf(sources));
+            return Rule.of(id, attackType, severity, pattern, description,
+                    sources.toArray(new SourceKind[0]));
         }
     }
 }

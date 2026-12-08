@@ -1,7 +1,7 @@
 package io.github.zhangyunan1994.requestguard.core;
 
+import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 
 public final class TextDecoders {
 
@@ -43,7 +43,9 @@ public final class TextDecoders {
         // URLDecoder always maps '+' to space; re-encode it when '+' is literal
         String input = plusAsSpace ? text : text.replace("+", "%2B");
         try {
-            return URLDecoder.decode(input, StandardCharsets.UTF_8);
+            return URLDecoder.decode(input, "UTF-8");
+        } catch (UnsupportedEncodingException impossible) {
+            throw new IllegalStateException("UTF-8 must be supported", impossible);
         } catch (IllegalArgumentException malformed) {
             return text;
         }

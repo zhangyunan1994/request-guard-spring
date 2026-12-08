@@ -6,7 +6,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -49,11 +49,11 @@ class DefaultRulesTest {
 
     @ParameterizedTest(name = "[{index}] {0}")
     @MethodSource("maliciousQueryPayloads")
-    void detectsMaliciousQueryPayload(String payload, String expectedRuleId) {
-        String encoded = URLEncoder.encode(payload, StandardCharsets.UTF_8);
+    void detectsMaliciousQueryPayload(String payload, String expectedRuleId) throws Exception {
+        String encoded = URLEncoder.encode(payload, "UTF-8");
         HttpRequestSnapshot snapshot = HttpRequestSnapshot.builder("GET", "/api/search")
                 .rawQuery("q=" + encoded)
-                .parameter("q", List.of(payload))
+                .parameter("q", Collections.singletonList(payload))
                 .build();
 
         List<Match> matches = engine.inspect(snapshot);
@@ -161,7 +161,7 @@ class DefaultRulesTest {
     void benignTrafficTriggersNoRule(String input) {
         HttpRequestSnapshot snapshot = HttpRequestSnapshot.builder("GET", "/api/search")
                 .rawQuery("q=" + input)
-                .parameter("q", List.of(input))
+                .parameter("q", Collections.singletonList(input))
                 .body(input)
                 .header("User-Agent",
                         "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
@@ -188,7 +188,7 @@ class DefaultRulesTest {
     void attackShapedProbesStayBelowHighSeverity(String input) {
         HttpRequestSnapshot snapshot = HttpRequestSnapshot.builder("GET", "/api/search")
                 .rawQuery("q=" + input)
-                .parameter("q", List.of(input))
+                .parameter("q", Collections.singletonList(input))
                 .body(input)
                 .build();
 

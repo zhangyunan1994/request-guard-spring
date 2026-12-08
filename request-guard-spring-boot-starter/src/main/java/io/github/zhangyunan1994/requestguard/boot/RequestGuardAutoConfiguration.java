@@ -2,7 +2,6 @@ package io.github.zhangyunan1994.requestguard.boot;
 
 import io.github.zhangyunan1994.requestguard.core.DetectionEngine;
 import io.github.zhangyunan1994.requestguard.core.Rule;
-import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -10,10 +9,11 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 
 import java.util.List;
 
-@AutoConfiguration
+@Configuration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @EnableConfigurationProperties(RequestGuardProperties.class)
 @ConditionalOnProperty(prefix = "request-guard", name = "enabled", havingValue = "true", matchIfMissing = true)

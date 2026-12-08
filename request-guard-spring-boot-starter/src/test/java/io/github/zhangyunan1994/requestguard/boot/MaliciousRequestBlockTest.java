@@ -48,7 +48,7 @@ class MaliciousRequestBlockTest {
         return event.getMatches().stream()
                 .map(m -> m.rule().attackType().name())
                 .distinct()
-                .toList();
+                .collect(Collectors.toList());
     }
 
     private void assertBlocked(String uri) throws Exception {
@@ -236,7 +236,7 @@ class MaliciousRequestBlockTest {
         assertTrue(events.events().isEmpty(), "benign traffic must not raise detections");
     }
 
-    private static String encode(String raw) {
-        return java.net.URLEncoder.encode(raw, java.nio.charset.StandardCharsets.UTF_8);
+    private static String encode(String raw) throws Exception {
+        return java.net.URLEncoder.encode(raw, "UTF-8");
     }
 }

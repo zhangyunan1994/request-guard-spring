@@ -2,6 +2,7 @@ package io.github.zhangyunan1994.requestguard.core;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -18,7 +19,7 @@ public final class DetectionEngine {
     private final List<Rule> rules;
 
     private DetectionEngine(List<Rule> rules) {
-        this.rules = List.copyOf(rules);
+        this.rules = Collections.unmodifiableList(new ArrayList<>(rules));
     }
 
     public static DetectionEngine of(Collection<Rule> rules) {
@@ -49,7 +50,7 @@ public final class DetectionEngine {
         collectHeaders(snapshot.headers(), matches, seen);
         collect(snapshot.body(), SourceKind.BODY, false, matches, seen);
 
-        return List.copyOf(matches);
+        return Collections.unmodifiableList(new ArrayList<>(matches));
     }
 
     private void collectParameters(Map<String, List<String>> parameters, List<Match> matches, Set<String> seen) {

@@ -141,7 +141,7 @@ request-guard-spring
 mvn clean install
 ```
 
-要求 JDK 17+。模块为 Java 17 字节码，Spring Boot 3.4.x（需要 Java 17+，Jakarta EE 9+ 命名空间）。
+要求 JDK 8+。模块编译为 Java 8 字节码，基于 Spring Boot 2.7.x / javax.servlet 命名空间，可接入任何 Spring Boot 2.x 应用；Spring Boot 3.x 应用使用 jakarta.servlet 命名空间，与当前版本不兼容。
 
 ## 局限与路线图
 

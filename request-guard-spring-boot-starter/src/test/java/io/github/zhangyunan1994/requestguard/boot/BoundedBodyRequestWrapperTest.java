@@ -28,7 +28,7 @@ class BoundedBodyRequestWrapperTest {
         BoundedBodyRequestWrapper wrapper = BoundedBodyRequestWrapper.wrap(request, 5000, ct -> true);
 
         assertNotNull(wrapper);
-        assertArrayEquals(content, wrapper.getInputStream().readAllBytes());
+        assertArrayEquals(content, readAll(wrapper.getInputStream()));
     }
 
     @Test
@@ -56,5 +56,15 @@ class BoundedBodyRequestWrapperTest {
         request.setContentType("application/json");
 
         assertNull(BoundedBodyRequestWrapper.wrap(request, 1024, ct -> true));
+    }
+
+    private static byte[] readAll(java.io.InputStream in) throws IOException {
+        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        byte[] buffer = new byte[4096];
+        int read;
+        while ((read = in.read(buffer)) != -1) {
+            out.write(buffer, 0, read);
+        }
+        return out.toByteArray();
     }
 }
