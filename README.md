@@ -1,10 +1,10 @@
 # request-guard-spring
 
-一个轻量级的恶意请求检测 Spring Boot Starter：在请求到达 Controller 之前，通过 Servlet Filter 对 URI、查询串、参数、请求头和请求体做基于规则的特征分析，识别 SQL 注入、XSS、路径穿越、命令注入、JNDI 注入（Log4Shell）、扫描器指纹等常见攻击，按配置选择拦截或仅告警。
+一个轻量级的恶意请求检测 Spring Boot Starter：在请求到达 Controller 之前，通过 Servlet Filter 对 URI、查询串、参数、请求头和请求体做基于规则的特征分析，识别 SQL 注入、XSS、路径穿越、命令注入、JNDI 注入（Log4Shell）、fastjson autotype 反序列化、扫描器指纹等常见攻击，按配置选择拦截或仅告警。
 
 - **零配置接入**：引入依赖即生效，默认 `block` 模式，拦截 HIGH 级别命中并返回 403
 - **防绕过**：递归 URL 解码，`%27`、`%2527` 双重编码同样命中
-- **分级规则**：25 条内置规则按 HIGH / MEDIUM / LOW 分级，误报率高的形状（如 `select ... from`）仅监控不拦截
+- **分级规则**：26 条内置规则按 HIGH / MEDIUM / LOW 分级，误报率高的形状（如 `select ... from`）仅监控不拦截
 - **有界内存**：请求体最多缓存 1MB 参与检测，超大请求自动跳过 body 检测，下游照常读到完整请求体
 - **可扩展**：yaml 自定义规则、Spring 事件订阅、`DetectionEngine` 可注入自定义规则列表
 - **失败开放**：检测引擎自身异常时放行请求，防护组件故障不影响业务
@@ -48,7 +48,7 @@ request-guard:
   max-body-size: 1MB            # body 参与检测的上限，超出只跳过 body 检测
   custom-rules:                  # 追加自定义规则
     - id: internal-codename
-      attack-type: PROBE         # SQL_INJECTION/XSS/PATH_TRAVERSAL/COMMAND_INJECTION/JNDI_INJECTION/SCANNER/PROBE
+      attack-type: PROBE         # SQL_INJECTION/XSS/PATH_TRAVERSAL/COMMAND_INJECTION/JNDI_INJECTION/DESERIALIZATION/SCANNER/PROBE
       severity: HIGH
       pattern: "(?i)\\bproject-xf-7788\\b"
       description: 内部代号不得出现在流量中
@@ -88,7 +88,7 @@ public class GuardAuditListener {
 | `max-body-size` | `1MB` | 请求体检测缓冲上限，超出时跳过 body 检测（防内存放大攻击） |
 | `inspect-headers` | `User-Agent, Referer, Cookie` | 参与检测的请求头名称列表 |
 | `whitelist-paths` | 空 | Ant 风格路径白名单，命中则完全跳过检测 |
-| `default-rules-enabled` | `true` | 是否加载内置 25 条规则库 |
+| `default-rules-enabled` | `true` | 是否加载内置 26 条规则库 |
 | `custom-rules` | 空 | 追加自定义规则，每条需要 `id`、`pattern`，可选 `attack-type`（默认 `PROBE`）、`severity`（默认 `MEDIUM`）、`description`、`sources`（不填=全来源生效） |
 
 ### 检测来源
@@ -104,6 +104,7 @@ public class GuardAuditListener {
 | 路径穿越 | 3 | `../`、`..%2f`、`/etc/passwd` |
 | 命令注入 | 1 | `; wget`、`$(curl`、`` `rm -rf` `` |
 | JNDI/Log4Shell | 2 | `${jndi:ldap://...}`、`${lower:...}` |
+| fastjson autotype | 1 | `{"@type":"com.sun.rowset.JdbcRowSetImpl"}` 及 `L...;`、数组形式 |
 | 扫描器 | 1 | sqlmap/nikto/nuclei 等 UA |
 | 探测噪声 | 4 | `.php$`、`/wp-admin`、`${7*7}` SSTI、header CRLF |
 
