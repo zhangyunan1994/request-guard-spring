@@ -43,6 +43,13 @@ class DefaultRulesTest {
                 Arguments.of("{\"@type\":\"Lcom.sun.rowset.JdbcRowSetImpl;\"}", "fastjson-autotype"),
                 Arguments.of("{\"@type\":\"java.lang.Class\",\"val\":\"com.x.Gadget\"}", "fastjson-autotype"),
                 Arguments.of("{\"@type\":[\"com.mchange.v2.c3p0.WrapperConnectionPoolDataSource\"]}", "fastjson-autotype"),
+                Arguments.of("callback=window.__pwned='XSS'", "xss-jsonp-callback"),
+                Arguments.of("callback=x;alert(1)", "xss-jsonp-callback"),
+                Arguments.of("url=http://169.254.169.254/latest/meta-data/", "ssrf-cloud-metadata"),
+                Arguments.of("url=gopher://127.0.0.1:6379/_info", "ssrf-exotic-scheme"),
+                Arguments.of("file=file:///etc/passwd", "ssrf-common-scheme"),
+                Arguments.of("url=http://192.168.10.25:8080/admin", "ssrf-internal-target"),
+                Arguments.of("list-type=2&max-keys=1000", "probe-bucket-enumeration"),
                 Arguments.of("line1\nline2", "log-forging")
         );
     }
@@ -69,7 +76,11 @@ class DefaultRulesTest {
                 Arguments.of("/files/..%c0%afetc/passwd", "pt-encoded"),
                 Arguments.of("/wp-login.php", "probe-php-files"),
                 Arguments.of("/.env", "probe-common-paths"),
-                Arguments.of("/phpmyadmin/index.php", "probe-common-paths")
+                Arguments.of("/phpmyadmin/index.php", "probe-common-paths"),
+                Arguments.of("/actuator/env", "probe-management-paths"),
+                Arguments.of("/actuator/heapdump", "probe-management-paths"),
+                Arguments.of("/druid/index.html", "probe-management-paths"),
+                Arguments.of("/swagger-ui.html", "probe-management-paths")
         );
     }
 
@@ -156,7 +167,11 @@ class DefaultRulesTest {
             "{\"@type\":\"text\"}",
             "{\"@type\":\"Person\",\"name\":\"alice\"}",
             "{\"@type\":\"https://schema.org/Person\"}",
-            "{\"@type\":\"dc:Creator\"}"
+            "{\"@type\":\"dc:Creator\"}",
+            "callback=CB9182",
+            "callback=jQuery112309_1712038412345",
+            "callback=app.response",
+            "redirect_uri=https://app.example.com/oauth2/callback"
     })
     void benignTrafficTriggersNoRule(String input) {
         HttpRequestSnapshot snapshot = HttpRequestSnapshot.builder("GET", "/api/search")
@@ -183,10 +198,13 @@ class DefaultRulesTest {
             "select the best plan from the list",
             "SELECT * FROM users WHERE id = ?",
             "<iframe src=\"https://www.youtube.com/embed/123\"></iframe>",
-            "onclick= attribute explained"
+            "onclick= attribute explained",
+            "url=http://10.0.0.5:8080/metrics",
+            "/actuator/health",
+            "/actuator/prometheus"
     })
     void attackShapedProbesStayBelowHighSeverity(String input) {
-        HttpRequestSnapshot snapshot = HttpRequestSnapshot.builder("GET", "/api/search")
+        HttpRequestSnapshot snapshot = HttpRequestSnapshot.builder("GET", input)
                 .rawQuery("q=" + input)
                 .parameter("q", Collections.singletonList(input))
                 .body(input)

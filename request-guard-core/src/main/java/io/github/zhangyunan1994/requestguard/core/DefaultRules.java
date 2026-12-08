@@ -84,10 +84,30 @@ public final class DefaultRules {
                         "(?i)\\$\\{\\s*(?:lower|upper|env|sys|date|script|java|bundle)\\s*[:}]",
                         "log4shell evasion prefix such as ${lower:"),
 
+                // ---------- SSRF ----------
+                Rule.of("ssrf-cloud-metadata", AttackType.SSRF, Severity.HIGH,
+                        "(?i)169\\.254\\.169\\.254|metadata\\.google\\.internal|100\\.100\\.100\\.200|\\[fd00:ec2::254\\]",
+                        "cloud instance metadata endpoint referenced in a request"),
+                Rule.of("ssrf-exotic-scheme", AttackType.SSRF, Severity.HIGH,
+                        "(?i)\\b(?:gopher|dict|jar|netdoc)\\s*:",
+                        "non-HTTP protocol scheme used for SSRF tunneling"),
+                Rule.of("ssrf-common-scheme", AttackType.SSRF, Severity.MEDIUM,
+                        "(?i)\\b(?:file|ftp|ftps|ldap|ldaps|sftp)\\s*:",
+                        "file/ftp/ldap scheme in request content, possible SSRF/LFI vector"),
+                Rule.of("ssrf-internal-target", AttackType.SSRF, Severity.MEDIUM,
+                        "(?i)(?<!\\d)(?:127\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}|10\\.\\d{1,3}\\.\\d{1,3}\\.\\d{1,3}|192\\.168\\.\\d{1,3}\\.\\d{1,3}|172\\.(?:1[6-9]|2\\d|3[01])\\.\\d{1,3}\\.\\d{1,3}|0\\.0\\.0\\.0|\\blocalhost\\b|\\[::1\\])",
+                        "RFC1918 / loopback target inside request content"),
+
                 // ---------- fastjson autotype ----------
                 Rule.of("fastjson-autotype", AttackType.DESERIALIZATION, Severity.HIGH,
                         "(?i)\"@type\"\\s*:\\s*\"?\\[?\\s*\"?(?:L)?[\\w$]+(?:\\.[\\w$]+)++(?![/-])",
                         "fastjson @type gadget class; covers plain, L...; and [array] forms, rejects URI-shaped values"),
+
+                // ---------- JSONP callback injection ----------
+                Rule.of("xss-jsonp-callback", AttackType.XSS, Severity.HIGH,
+                        "(?i)\\b(?:callback|jsonp|jsonpcallback|_callback)\\b\\s*=\\s*(?:(?:window|document|self|parent|top|globalthis)\\s*\\.[\\w$]+\\s*=|[^&\\s]{0,60}[;()<>\"'])",
+                        "JSONP callback parameter carrying JS injection such as window.x= or ;alert(1)",
+                        SourceKind.QUERY, SourceKind.PARAMETER),
 
                 // ---------- scanner fingerprints ----------
                 Rule.of("scanner-user-agent", AttackType.SCANNER, Severity.HIGH,
@@ -104,6 +124,14 @@ public final class DefaultRules {
                         "(?i)/(?:wp-admin|wp-login|wp-content|wp-includes|phpmyadmin|phpinfo|xmlrpc|\\.git|\\.env|\\.htaccess|\\.aws|\\.ssh|\\.ds_store|web\\.config)\\b",
                         "request for a common compromised-app path",
                         SourceKind.URI),
+                Rule.of("probe-management-paths", AttackType.PROBE, Severity.MEDIUM,
+                        "(?i)/(?:actuator(?:/(?:env|heapdump|prometheus|threaddump|dump|mappings|beans|configprops|loggers|info|refresh|flyway|liquibase|scheduledtasks|sessions|startup|caches|conditions))?(?:/|\\b)|heapdump\\b|druid(?:/|\\.html|\\b)|swagger(?:-ui|-resources|\\b)|v[23]/api-docs|api-docs\\b|jolokia\\b|prometheus\\b)",
+                        "management console / actuator / api-docs probing",
+                        SourceKind.URI),
+                Rule.of("probe-bucket-enumeration", AttackType.PROBE, Severity.MEDIUM,
+                        "(?i)(?:^|&)(?:list-type=|max-keys=|continuation-token=|acl(?:=|&|$)|uploads(?:=|&|$))",
+                        "S3/KS3/OSS object listing probe against an application host",
+                        SourceKind.QUERY, SourceKind.PARAMETER),
                 Rule.of("ssti-math-probe", AttackType.PROBE, Severity.MEDIUM,
                         "(?i)\\$\\{[^}]{0,32}\\s*[*+]\\s*[^}]{0,32}\\}",
                         "template arithmetic such as ${7*7} used to test SSTI"),

@@ -7,6 +7,7 @@ public enum AttackType {
     COMMAND_INJECTION,
     JNDI_INJECTION,
     DESERIALIZATION,
+    SSRF,
     SCANNER,
     PROBE
 }

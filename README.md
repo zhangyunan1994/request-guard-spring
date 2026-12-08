@@ -1,10 +1,10 @@
 # request-guard-spring
 
-一个轻量级的恶意请求检测 Spring Boot Starter：在请求到达 Controller 之前，通过 Servlet Filter 对 URI、查询串、参数、请求头和请求体做基于规则的特征分析，识别 SQL 注入、XSS、路径穿越、命令注入、JNDI 注入（Log4Shell）、fastjson autotype 反序列化、扫描器指纹等常见攻击，按配置选择拦截或仅告警。同时提供 Spring Boot 2 / 3 / 4 三个版本的 starter，规则库、配置项与事件 API 完全一致。
+一个轻量级的恶意请求检测 Spring Boot Starter：在请求到达 Controller 之前，通过 Servlet Filter 对 URI、查询串、参数、请求头和请求体做基于规则的特征分析，识别 SQL 注入、XSS（含 JSONP 回调注入）、路径穿越、命令注入、JNDI 注入（Log4Shell）、SSRF（内网目标/云元数据/gopher 等协议探测）、fastjson autotype 反序列化、扫描器指纹、管理端口探测等常见攻击，按配置选择拦截或仅告警。同时提供 Spring Boot 2 / 3 / 4 三个版本的 starter，规则库、配置项与事件 API 完全一致。
 
 - **零配置接入**：引入依赖即生效，默认 `block` 模式，拦截 HIGH 级别命中并返回 403
 - **防绕过**：递归 URL 解码，`%27`、`%2527` 双重编码同样命中
-- **分级规则**：26 条内置规则按 HIGH / MEDIUM / LOW 分级，误报率高的形状（如 `select ... from`）仅监控不拦截
+- **分级规则**：33 条内置规则按 HIGH / MEDIUM / LOW 分级，误报率高的形状（如 `select ... from`）仅监控不拦截
 - **有界内存**：请求体最多缓存 1MB 参与检测，超大请求自动跳过 body 检测，下游照常读到完整请求体
 - **可扩展**：yaml 自定义规则、Spring 事件订阅、`DetectionEngine` 可注入自定义规则列表
 - **失败开放**：检测引擎自身异常时放行请求，防护组件故障不影响业务
@@ -57,7 +57,7 @@ request-guard:
   max-body-size: 1MB            # body 参与检测的上限，超出只跳过 body 检测
   custom-rules:                  # 追加自定义规则
     - id: internal-codename
-      attack-type: PROBE         # SQL_INJECTION/XSS/PATH_TRAVERSAL/COMMAND_INJECTION/JNDI_INJECTION/DESERIALIZATION/SCANNER/PROBE
+      attack-type: PROBE         # SQL_INJECTION/XSS/PATH_TRAVERSAL/COMMAND_INJECTION/JNDI_INJECTION/DESERIALIZATION/SSRF/SCANNER/PROBE
       severity: HIGH
       pattern: "(?i)\\bproject-xf-7788\\b"
       description: 内部代号不得出现在流量中
@@ -109,15 +109,16 @@ public class GuardAuditListener {
 | 攻击类型 | 规则数 | 典型命中 |
 |---|---|---|
 | SQL 注入 | 7 | `1' OR '1'='1`、`union select`、`; DROP TABLE`、`SLEEP(5)`、注释收尾 |
-| XSS | 7 | `<script>`、`onerror=`、`javascript:`、`data:text/html`、`srcdoc` |
+| XSS | 8 | `<script>`、`onerror=`、`javascript:`、`data:text/html`、`srcdoc`、JSONP 回调注入 |
 | 路径穿越 | 3 | `../`、`..%2f`、`/etc/passwd` |
 | 命令注入 | 1 | `; wget`、`$(curl`、`` `rm -rf` `` |
 | JNDI/Log4Shell | 2 | `${jndi:ldap://...}`、`${lower:...}` |
+| SSRF | 4 | `169.254.169.254` 等元数据端点、`gopher://`/`dict://`、`file://`、内网 IP/localhost 目标 |
 | fastjson autotype | 1 | `{"@type":"com.sun.rowset.JdbcRowSetImpl"}` 及 `L...;`、数组形式 |
 | 扫描器 | 1 | sqlmap/nikto/nuclei 等 UA |
-| 探测噪声 | 4 | `.php$`、`/wp-admin`、`${7*7}` SSTI、header CRLF |
+| 探测噪声 | 6 | `.php$`、`/wp-admin`、actuator/druid/swagger 管理路径、S3 桶枚举、`${7*7}` SSTI、header CRLF |
 
-其中 SQL 注入的 `select ... from` 形状、裸 `on*=` 事件属性、`iframe/object` 标签等误报率较高的规则为 MEDIUM/LOW，默认只记录不拦截 —— 上线初期建议先 `monitor` 观察一周再切 `block`。
+其中 SQL 注入的 `select ... from` 形状、裸 `on*=` 事件属性、`iframe/object` 标签等误报率较高的规则为 MEDIUM/LOW，默认只记录不拦截 —— 上线初期建议先 `monitor` 观察一周再切 `block`。同样为 MEDIUM 的还有内网 IP 目标（`ssrf-internal-target`，内网工具互调场景常见）与管理路径探测（`/actuator`、`/druid` 等，内部监控会误中，可用 `whitelist-paths` 放行自有监控流量）。
 
 ## 工作原理
 
@@ -152,7 +153,9 @@ request-guard-spring
 mvn clean install
 ```
 
-一次构建会产出 core、三个 starter 与演示应用的全部 jar，并运行全部测试（当前 222 个：core 81 + 三个 starter 各 46 + 演示应用 3）。三个 starter 均编译为 Java 8 字节码（Boot 3/4 应用可直接引用），按宿主应用的 Servlet 命名空间选择对应模块；检测核心 core 与规则库在三个版本间完全共享，配置项与事件 API 无差异。
+一次构建会产出 core、三个 starter 与演示应用的全部 jar，并运行全部测试（当前 240 个：core 99 + 三个 starter 各 46 + 演示应用 3）。三个 starter 均编译为 Java 8 字节码（Boot 3/4 应用可直接引用），按宿主应用的 Servlet 命名空间选择对应模块；检测核心 core 与规则库在三个版本间完全共享，配置项与事件 API 无差异。
+
+构建工具链需要 JDK 17+（Boot 3/4 模块依赖的 jakarta.servlet 6.x 是 Java 11+ 字节码，JDK 8 的 javac 无法读取）；若只需维护 core 与 Boot 2 版本，JDK 8 即可构建。
 
 ## 局限与路线图
 
